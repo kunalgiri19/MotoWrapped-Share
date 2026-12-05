@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MotoWrapped Share</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@100..125,400..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a rider texting their crew — loud, warm, quick.
+   IDEA: the tool behaves like a chat thread: what you type becomes a message bubble.
+   PICTURE: the live message bubble, large, next to the form.
+   COLOUR and TYPE: MotoWrapped brand — asphalt black, lime #c6ff3d, orange accent; Anton + Archivo.
+   LAYOUT: form left, chat bubble right; stacks on phones with the bubble right under the form. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1e8,#0a0a0b);--card:light-dark(#fff,#141517);--ink:light-dark(#121314,#f4f1e8);--mut:light-dark(#5d6064,#9a9c9e);--line:light-dark(#dcd8cc,#2a2c2f);--a:#c6ff3d;--aink:light-dark(#3d5c00,#c6ff3d);--b:#ff5a1f;--chat:light-dark(#e9f9c8,#1b2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.disp{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em;line-height:1.02;margin:0}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--b);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-stretch:125%;font-weight:900;text-transform:uppercase;font-size:18px}
+.brand svg{width:34px;height:34px;flex:none}
+header h1{font-size:clamp(34px,5.4vw,56px);margin-top:18px;text-wrap:balance}
+.top h1 em{font-style:normal;color:var(--aink)}
+.lede{color:var(--mut);max-width:62ch;margin:10px 0 0}
+.tabs{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
+.tab{min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:transparent;font-weight:800;cursor:pointer}
+.tab[aria-selected=true]{background:var(--a);border-color:var(--a);color:#0a0a0b}
+</style>
+<header class="band" style="padding-bottom:8px"><div class="wrap">
+  <div class="top">
+    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#c6ff3d" stroke-width="5"/><circle cx="20" cy="20" r="4" fill="#c6ff3d"/><path d="M20 3v34M3 20h34M8 8l24 24M32 8 8 32" stroke="#c6ff3d" stroke-width="1.5"/></svg>MotoWrapped</div>
+  </div>
+  <h1>Send your crew <em>their</em> invite.</h1>
+  <p class="lede">Add a friend’s name, their bike and a ride you did together. You get a personal message to copy or send straight on WhatsApp.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabOne" aria-selected="true">One friend</button>
+    <button class="tab" role="tab" id="tabCrew" aria-selected="false">Whole crew</button>
+  </div>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,2.4vw,26px)}
+label{display:block;font-weight:800;font-size:14px;margin:0 0 6px}
+.hint{font-weight:500;color:var(--mut)}
+.f{margin-bottom:16px}
+input[type=text],input[type=tel],textarea{width:100%;min-height:46px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:16px}
+textarea{resize:vertical;line-height:1.5}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:480px){.row2{grid-template-columns:minmax(0,1fr)}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-weight:700;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.more{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+details.more summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--mut);min-height:32px}
+</style>
+<main class="band" style="padding-top:16px"><div class="wrap">
+
+<section id="one" class="grid">
+  <form class="panel" id="form1" autocomplete="off">
+    <div class="row2">
+      <div class="f"><label for="name">Friend’s name</label><input type="text" id="name" placeholder="Rohan" maxlength="40"></div>
+      <div class="f"><label for="bike">Their bike <span class="hint">optional</span></label><input type="text" id="bike" placeholder="Himalayan 450" maxlength="40"></div>
+    </div>
+    <div class="f"><label for="mem">A ride you did together <span class="hint">optional</span></label><input type="text" id="mem" placeholder="the Malshej Ghat monsoon ride" maxlength="80"></div>
+    <div class="f"><label>What do you call them?</label><div class="chips" id="calls"></div></div>
+    <div class="f"><label>Tone</label><div class="chips" id="tones"></div></div>
+    <div class="f"><label for="phone">Their WhatsApp number <span class="hint">optional, opens their chat directly</span></label><input type="tel" id="phone" placeholder="98XXXXXXXX" inputmode="tel" maxlength="16"></div>
+    <details class="more"><summary>Link and signature</summary>
+      <div class="f" style="margin-top:10px"><label for="link">Link</label><input type="text" id="link"></div>
+      <div class="f"><label for="sign">Sign as</label><input type="text" id="sign" maxlength="30"></div>
+    </details>
+  </form>
+
+  <div>
+    <style>
+    .phone{background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden}
+    .chathead{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+    .av{width:42px;height:42px;border-radius:50%;background:var(--a);color:#0a0a0b;display:grid;place-items:center;font-family:Anton;font-size:20px;flex:none}
+    .chathead b{display:block;font-size:16px}.chathead span{font-size:13px;color:var(--mut)}
+    .thread{padding:22px 18px 18px;background:
+      radial-gradient(circle at 20% 10%,color-mix(in srgb,var(--a) 10%,transparent),transparent 45%),var(--bg)}
+    .bubble{position:relative;margin-left:auto;max-width:92%;background:var(--chat);border-radius:18px 4px 18px 18px;padding:14px 16px 26px;white-space:pre-wrap;word-wrap:break-word;font-size:15.5px;line-height:1.5;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+    .bubble[contenteditable]:focus{outline:2px dashed var(--b)}
+    .bubble .t{position:absolute;right:12px;bottom:6px;font-size:12px;color:var(--mut)}
+    .edit{font-size:13px;color:var(--mut);margin:10px 4px 0;text-align:right}
+    .acts{display:flex;flex-wrap:wrap;gap:10px;padding:16px 18px;border-top:1px solid var(--line)}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:999px;font-weight:800;border:2px solid var(--ink);background:transparent;cursor:pointer;text-decoration:none;color:var(--ink)}
+    .btn.go{background:var(--a);border-color:var(--a);color:#0a0a0b;flex:1 1 200px}
+    .btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+    .count{font-size:13px;color:var(--mut);margin-left:auto;align-self:center}
+    </style>
+    <div class="phone" aria-live="polite">
+      <div class="chathead"><div class="av" id="av">R</div><div><b id="who">Rohan</b><span>WhatsApp preview</span></div></div>
+      <div class="thread">
+        <div class="bubble" id="msg" contenteditable="true" spellcheck="false"></div>
+        <p class="edit">Tap the message to edit it before sending.</p>
+      </div>
+      <div class="acts">
+        <a class="btn go" id="wa" href="#" target="_blank" rel="noopener">Send on WhatsApp</a>
+        <button class="btn" id="copy" type="button">Copy</button>
+        <button class="btn" id="again" type="button">Another version</button>
+        <span class="count" id="ver"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.crew{display:none}
+.crew.on{display:block}
+.crewtop{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,40px)}
+@media(max-width:860px){.crewtop{grid-template-columns:minmax(0,1fr)}}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font-family:Anton;font-weight:400;text-transform:uppercase;font-size:24px;letter-spacing:.01em}
+.card .bubble{max-width:100%;margin:0;font-size:14.5px;padding-bottom:14px}
+.card .acts{border:0;padding:0}
+.done{opacity:.55}
+.empty{color:var(--mut);padding:26px;border:2px dashed var(--line);border-radius:20px;text-align:center;margin-top:22px}
+</style>
+<section id="crew" class="crew">
+  <div class="crewtop">
+    <div class="panel">
+      <div class="f"><label for="bulk">One friend per line <span class="hint">name, bike, ride together, number</span></label>
+        <textarea id="bulk" rows="7" placeholder="Rohan, Himalayan 450, the Malshej Ghat ride, 98XXXXXXXX&#10;Aditi, Duke 390, Lonavala sunrise&#10;Sameer"></textarea></div>
+      <p class="hint" style="margin:0;font-size:14px">Only the name is needed. Leave a part empty and that line of the message is skipped.</p>
+    </div>
+    <div class="panel">
+      <div class="f"><label>Tone for everyone</label><div class="chips" id="tones2"></div></div>
+      <div class="f"><label>What do you call them?</label><div class="chips" id="calls2"></div></div>
+      <p class="hint" style="margin:0;font-size:14px">Each friend gets a different version, so the group chat doesn’t see the same text five times.</p>
+    </div>
+  </div>
+  <div id="cards"></div>
+</section>
+
+</div></main>
+
+<style>
+footer{color:var(--mut);font-size:14px}
+footer a{color:var(--aink)}
+</style>
+<footer class="band"><div class="wrap">Everything stays on your phone: names and numbers are never sent anywhere. Coded between rides · <a href="https://MotoWrapped.openinapp.link/2026" target="_blank" rel="noopener">MotoWrapped</a></div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const DEF = {link:'https://MotoWrapped.openinapp.link/2026', sign:'Kunal'};
+const CALLS = [['bhai','Bhai'],['bro','Bro'],['bhidu','Bhidu'],['yaar','Yaar'],['name','Just name']];
+const TONES = [['hinglish','Hinglish bro'],['roast','Funny roast'],['warm','Wholesome'],['short','Short'],['english','English']];
+
+const T = {
+ hinglish:[
+  c=>`${c.hey}! Ek cheez banayi hai riders ke liye 🏍️
+
+*MotoWrapped*: apne 2026 ke riding stats daalo (km, trips, highest point, challans 😅) aur Spotify Wrapped jaisa apna story aur card milega.
+${c.bike?`Tere ${c.bike} ne is saal kitna km khaya, dekhte hai 😏`:''}
+${c.mem?`${cap(c.mem)} bhi count karna 😄`:''}
+
+Bana ke apna card bhej mujhe 👇
+${c.link}
+
+– ${c.sign}`,
+  c=>`${c.hey}, sun 👀
+Maine ek website banayi hai: *MotoWrapped*. 2 minute mein tera pura 2026 ka riding saal ek mast card mein.
+${c.bike?`${c.bike} ka wrap toh banta hai 🔥`:''}
+${c.mem?`Aur ${c.mem} yaad hai na? 😂`:''}
+
+Bana ke share kar, dekhte hai kaun zyada ghooma 😎
+${c.link}`,
+  c=>`${c.hey} 🏍️ Saal khatam hone wala hai, hisaab toh banta hai!
+Kitne km, kitne trips, kitne challan 😅, sab ek card mein 👇
+${c.link}
+${c.bike?`Tera ${c.bike} wala card dekhna hai mujhe.`:''}
+Free hai, maine hi banaya hai 😄 Feedback zaroor dena.
+– ${c.sign}`,
+ ],
+ roast:[
+  c=>`${c.hey}, tu bolta rehta hai "bahut ride karta hu" 😏
+Ab proof dikha 👇
+${c.link}
+Apne 2026 ke stats daal, card bana aur group mein bhej.${c.bike?` ${c.bike} ki izzat ka sawaal hai 😂`:''}
+${c.mem?`(${cap(c.mem)} ka km bhi daal, jhooth mat bolna 😂)`:''}`,
+  c=>`${c.hey} 😂 Ek website banayi hai jo batayegi tu asli rider hai ya sirf weekend wala 🤭
+Km, trips, challans, falls, sab daal 👇
+${c.link}
+"Iron Butt" aaya toh chai meri taraf se ☕
+– ${c.sign}`,
+  c=>`${c.hey}, challan count dekh ke sharam aaye toh skip kar dena 😂
+Baaki sab daal ke apna *MotoWrapped 2026* bana 👇
+${c.link}
+${c.bike?`Dekhte hai ${c.bike} ne kitna saath diya 🏍️`:''}${c.mem?`\n${cap(c.mem)} wala din toh pakka top pe aayega 😄`:''}`,
+ ],
+ warm:[
+  c=>`${c.hey} 🤍
+Is saal tere saath ki rides sabse best thi${c.mem?`, especially ${c.mem}`:''}.
+Maine riders ke liye ek chhoti si cheez banayi hai, *MotoWrapped*: apna 2026 ka riding saal ek story aur card mein.
+${c.link}
+Bana ke zaroor dikhana!
+– ${c.sign}`,
+  c=>`${c.hey}, kaafi time se ek project pe kaam kar raha tha, finally live hai 🎉
+*MotoWrapped*: bikers ke liye yearly recap.${c.bike?` Tere ${c.bike} ke saath ka saal, ek card mein 🏍️`:''}
+${c.mem?`${cap(c.mem)} yaad karke banaya tha ise 😄`:''}
+Tujhe sabse pehle bhej raha hu, try karke batana kaisa laga 🙏
+${c.link}`,
+ ],
+ short:[
+  c=>`${c.hey}, apna 2026 riding wrap bana 🏍️🔥 ${c.link}`,
+  c=>`${c.hey}! *MotoWrapped* try kar, 2 min lagenge 👉 ${c.link}`,
+  c=>`Is saal kitne km chalaya ${c.callWord}? Yahan dekh 😏 ${c.link}`,
+ ],
+ english:[
+  c=>`Hey ${c.nameOr}! 🏍️
+I built something for riders: *MotoWrapped*. Enter your 2026 riding stats (km, trips, highest point, even challans 😅) and get your own Wrapped-style story and card.
+${c.bike?`Curious to see what your ${c.bike} did this year!`:''}
+${c.mem?`Don't forget to count ${c.mem} 😄`:''}
+
+Make yours and send me the card 👇
+${c.link}
+– ${c.sign}`,
+  c=>`Hey ${c.nameOr}, it's live! 🎉
+*MotoWrapped* turns your 2026 on two wheels into a story, a card and a video. Free, takes two minutes.${c.bike?` Your ${c.bike} deserves one.`:''}
+${c.link}
+Would love your feedback 🙏
+– ${c.sign}`,
+  c=>`${c.nameOr}, year-end ride check 🏍️ How many km did you do in 2026?${c.mem?` (${cap(c.mem)} counts!)`:''} Find out in style: ${c.link}`,
+ ],
+};
+
+function cap(s){ return s ? s[0].toUpperCase()+s.slice(1) : s }
+function ctx(o){
+  const name=(o.name||'').trim(), call=o.call||'bhai';
+  const callWord = call==='name' ? (name||'bhai') : call;
+  const hey = call==='name' ? (name||'Hey') : (name ? `${name} ${call}` : cap(call));
+  return {hey, callWord, nameOr:name||'there', bike:(o.bike||'').trim(), mem:(o.mem||'').trim().replace(/[.!]+$/,''),
+          link:(o.link||DEF.link).trim(), sign:(o.sign||DEF.sign).trim()};
+}
+function tidy(s){ return s.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\n+$/g,'') }
+function make(o, tone, v){ const list=T[tone]; return tidy(list[((v%list.length)+list.length)%list.length](ctx(o))) }
+function waLink(text, phone){
+  let p=(phone||'').replace(/\D/g,''); if(p.length===10) p='91'+p;
+  return `https://wa.me/${p}?text=${encodeURIComponent(text)}`;
+}
+async function copyText(text, btn){
+  try{ await navigator.clipboard.writeText(text); flash(btn,'Copied ✓') }
+  catch(e){ const r=document.createRange(); flash(btn,'Select & copy') }
+}
+function flash(btn,t){ const o=btn.textContent; btn.textContent=t; setTimeout(()=>btn.textContent=o,1400) }
+
+// --- state, remembered on this device only
+const S = {name:'',bike:'',mem:'',phone:'',call:'bhai',tone:'hinglish',link:DEF.link,sign:DEF.sign,v:0,bulk:'',tab:'one'};
+try{ Object.assign(S, JSON.parse(localStorage.getItem('mw-share')||'{}')) }catch(e){}
+function save(){ try{ localStorage.setItem('mw-share', JSON.stringify(S)) }catch(e){} }
+
+function chips(el, items, key, after){
+  el.innerHTML = items.map(([k,l])=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${S[key]===k}">${l}</button>`).join('');
+  el.onclick = e=>{ const b=e.target.closest('.chip'); if(!b) return; S[key]=b.dataset.k; S.v=0; save(); syncChips(); after() };
+}
+function syncChips(){
+  for(const [id,key] of [['calls','call'],['calls2','call'],['tones','tone'],['tones2','tone']])
+    for(const b of $(id).children) b.setAttribute('aria-pressed', String(b.dataset.k===S[key]));
+}
+
+// --- one friend
+let edited=false;
+function renderOne(){
+  const text = make(S, S.tone, S.v);
+  if(!edited) $('msg').textContent = text;
+  const nm=(S.name||'').trim();
+  $('who').textContent = nm || 'Your friend';
+  $('av').textContent = (nm[0]||'?').toUpperCase();
+  $('ver').textContent = `Version ${(S.v%T[S.tone].length)+1} of ${T[S.tone].length}`;
+  updateWa();
+}
+function curText(){ return $('msg').innerText.replace(/\n$/,'') }
+function updateWa(){ $('wa').href = waLink(curText(), S.phone) }
+for(const k of ['name','bike','mem','phone','link','sign']){
+  const el=$(k); el.value=S[k]||'';
+  el.addEventListener('input',()=>{ S[k]=el.value; edited=false; save(); renderOne(); renderCrew() });
+}
+$('form1').addEventListener('submit',e=>e.preventDefault());
+$('msg').addEventListener('input',()=>{ edited=true; updateWa() });
+$('again').onclick=()=>{ S.v++; edited=false; save(); renderOne() };
+$('copy').onclick=e=>copyText(curText(), e.currentTarget);
+
+// --- whole crew
+function parse(){
+  return (S.bulk||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+    const [name,bike,mem,phone]=l.split(',').map(x=>(x||'').trim());
+    return {name,bike,mem,phone};
+  }).filter(f=>f.name);
+}
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let crewMsgs=[];
+function renderCrew(){
+  const fr=parse();
+  if(!fr.length){ $('cards').innerHTML='<div class="empty">Add your friends above, one per line. Their messages show up here.</div>'; crewMsgs=[]; return }
+  crewMsgs = fr.map((f,i)=>make({...f,call:S.call,link:S.link,sign:S.sign}, S.tone, i+S.v));
+  $('cards').innerHTML = '<div class="list">'+fr.map((f,i)=>`
+    <article class="card" data-i="${i}">
+      <h3>${esc(f.name)}</h3>
+      <div class="bubble">${esc(crewMsgs[i])}</div>
+      <div class="acts">
+        <a class="btn go sm" href="${esc(waLink(crewMsgs[i], f.phone))}" target="_blank" rel="noopener" data-sent>WhatsApp${f.phone?'':' (pick chat)'}</a>
+        <button class="btn sm" type="button" data-copy>Copy</button>
+      </div>
+    </article>`).join('')+'</div>';
+}
+$('bulk').value=S.bulk||'';
+$('bulk').addEventListener('input',()=>{ S.bulk=$('bulk').value; save(); renderCrew() });
+$('cards').addEventListener('click',e=>{
+  const card=e.target.closest('.card'); if(!card) return;
+  const i=+card.dataset.i;
+  if(e.target.closest('[data-copy]')) copyText(crewMsgs[i], e.target.closest('[data-copy]'));
+  if(e.target.closest('[data-sent]')) card.classList.add('done');
+});
+
+// --- tabs
+function setTab(t){
+  S.tab=t; save();
+  $('tabOne').setAttribute('aria-selected', String(t==='one'));
+  $('tabCrew').setAttribute('aria-selected', String(t==='crew'));
+  $('one').style.display = t==='one' ? '' : 'none';
+  $('crew').classList.toggle('on', t==='crew');
+}
+$('tabOne').onclick=()=>setTab('one');
+$('tabCrew').onclick=()=>setTab('crew');
+
+const rerender=()=>{ edited=false; renderOne(); renderCrew() };
+chips($('calls'),CALLS,'call',rerender); chips($('calls2'),CALLS,'call',rerender);
+chips($('tones'),TONES,'tone',rerender); chips($('tones2'),TONES,'tone',rerender);
+renderOne(); renderCrew(); setTab(S.tab||'one');
+}
+</script>
+</body>
+</html>
