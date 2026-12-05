@@ -63,6 +63,8 @@ textarea{resize:vertical;line-height:1.5}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:40px;padding:0 15px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-weight:700;font-size:14px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pick{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px;margin:0 0 18px;border-radius:14px;border:2px dashed var(--aink);background:color-mix(in srgb,var(--a) 14%,transparent);font-weight:800;cursor:pointer}
+.picknote{font-size:14px;color:var(--mut);margin:-8px 0 16px;line-height:1.45}
 details.more{border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
 details.more summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--mut);min-height:32px}
 </style>
@@ -70,6 +72,8 @@ details.more summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--m
 
 <section id="one" class="grid">
   <form class="panel" id="form1" autocomplete="off">
+    <button type="button" class="pick" id="pick1"><span aria-hidden="true">👤</span> Pick from contacts</button>
+    <p class="picknote" id="note1" hidden></p>
     <div class="row2">
       <div class="f"><label for="name">Friend’s name</label><input type="text" id="name" placeholder="Rohan" maxlength="40"></div>
       <div class="f"><label for="bike">Their bike <span class="hint">optional</span></label><input type="text" id="bike" placeholder="Himalayan 450" maxlength="40"></div>
@@ -134,6 +138,8 @@ details.more summary{cursor:pointer;font-weight:800;font-size:14px;color:var(--m
 <section id="crew" class="crew">
   <div class="crewtop">
     <div class="panel">
+      <button type="button" class="pick" id="pick2"><span aria-hidden="true">👥</span> Add friends from contacts</button>
+      <p class="picknote" id="note2" hidden></p>
       <div class="f"><label for="bulk">One friend per line <span class="hint">name, bike, ride together, number</span></label>
         <textarea id="bulk" rows="7" placeholder="Rohan, Himalayan 450, the Malshej Ghat ride, 98XXXXXXXX&#10;Aditi, Duke 390, Lonavala sunrise&#10;Sameer"></textarea></div>
       <p class="hint" style="margin:0;font-size:14px">Only the name is needed. Leave a part empty and that line of the message is skipped.</p>
@@ -250,8 +256,14 @@ function ctx(o){
 }
 function tidy(s){ return s.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').replace(/\n{3,}/g,'\n\n').replace(/^\n+|\n+$/g,'') }
 function make(o, tone, v){ const list=T[tone]; return tidy(list[((v%list.length)+list.length)%list.length](ctx(o))) }
+function normPhone(ph){
+  let p=(ph||'').replace(/\D/g,'');
+  if(p.length===11 && p[0]==='0') p=p.slice(1);
+  if(p.length===10) p='91'+p;
+  return p;
+}
 function waLink(text, phone){
-  let p=(phone||'').replace(/\D/g,''); if(p.length===10) p='91'+p;
+  let p=normPhone(phone);
   // api.whatsapp.com keeps emoji intact; the wa.me redirect garbles them on Android
   return `https://api.whatsapp.com/send?${p?`phone=${p}&`:''}text=${encodeURIComponent(text.normalize('NFC'))}`;
 }
@@ -328,6 +340,38 @@ $('cards').addEventListener('click',e=>{
   if(e.target.closest('[data-copy]')) copyText(crewMsgs[i], e.target.closest('[data-copy]'));
   if(e.target.closest('[data-sent]')) card.classList.add('done');
 });
+
+
+// --- contact picker (Chrome on Android, page opened directly)
+const canPick = 'contacts' in navigator && 'ContactsManager' in window;
+const firstName = n => (n||'').trim().split(/\s+/)[0] || '';
+function pickNote(id, why){
+  const el=$(id); el.hidden=false;
+  el.textContent = why==='unsupported'
+    ? 'Picking contacts works in Chrome on Android when the page is opened directly (for example your GitHub Pages link). Here, type or paste the details instead.'
+    : 'Couldn’t open your contacts here. Open the page directly in Chrome on Android to use this, or type the details.';
+}
+async function pick(multiple){
+  const res = await navigator.contacts.select(['name','tel'], {multiple});
+  return res.map(c=>({name:firstName((c.name||[])[0]), phone:((c.tel||[])[0]||'').trim()})).filter(c=>c.name||c.phone);
+}
+$('pick1').onclick = async ()=>{
+  if(!canPick) return pickNote('note1','unsupported');
+  try{
+    const [c] = await pick(false); if(!c) return;
+    S.name=c.name; S.phone=c.phone; $('name').value=c.name; $('phone').value=c.phone;
+    edited=false; save(); renderOne(); $('bike').focus();
+  }catch(e){ pickNote('note1','failed') }
+};
+$('pick2').onclick = async ()=>{
+  if(!canPick) return pickNote('note2','unsupported');
+  try{
+    const list = await pick(true); if(!list.length) return;
+    const lines = list.map(c=>`${(c.name||'Friend').replace(/,/g,' ')}, , , ${c.phone}`);
+    S.bulk = [(S.bulk||'').trim(), ...lines].filter(Boolean).join('\n');
+    $('bulk').value=S.bulk; save(); renderCrew();
+  }catch(e){ pickNote('note2','failed') }
+};
 
 // --- tabs
 function setTab(t){

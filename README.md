@@ -10,6 +10,7 @@ Type a friend's name, their bike and a ride you did together, pick a tone, and g
 - **Whole crew:** paste one friend per line (`name, bike, ride together, number`) and get a different message for each, with its own WhatsApp button.
 - **Tones:** Hinglish bro, Funny roast, Wholesome, Short, English.
 - **What you call them:** bhai, bro, bhidu, yaar, or just their name.
+- **Pick from contacts:** in Chrome on Android, tap *Pick from contacts* to fill in a friend's name and number, or *Add friends from contacts* to add several to the crew list at once. This uses the browser's Contact Picker, so it only works when the page is opened directly (GitHub Pages, Cloudflare Pages), not inside another app's preview, and not on iPhone yet.
 - **Direct send:** add a 10-digit Indian number (91 is added automatically) and WhatsApp opens their chat with the message filled in. Leave it empty to pick the chat yourself.
 - **Private:** everything runs in the browser. Names and numbers are only kept in your own browser's local storage.
 
