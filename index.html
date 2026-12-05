@@ -344,34 +344,44 @@ $('cards').addEventListener('click',e=>{
 
 // --- contact picker (Chrome on Android, page opened directly)
 const canPick = 'contacts' in navigator && 'ContactsManager' in window;
-const firstName = n => (n||'').trim().split(/\s+/)[0] || '';
-function pickNote(id, why){
-  const el=$(id); el.hidden=false;
-  el.textContent = why==='unsupported'
-    ? 'Picking contacts works in Chrome on Android when the page is opened directly (for example your GitHub Pages link). Here, type or paste the details instead.'
-    : 'Couldn’t open your contacts here. Open the page directly in Chrome on Android to use this, or type the details.';
-}
+const first = v => Array.isArray(v) ? v.find(x=>x && String(x).trim()) : v;
+const firstName = n => String(n||'').trim().split(/\s+/)[0] || '';
+function note(id, text){ const el=$(id); el.hidden=false; el.textContent=text }
+function unsupported(id){ note(id,'Picking contacts works in Chrome on Android when the page is opened directly (for example your GitHub Pages link). Here, type or paste the details instead.') }
 async function pick(multiple){
-  const res = await navigator.contacts.select(['name','tel'], {multiple});
-  return res.map(c=>({name:firstName((c.name||[])[0]), phone:((c.tel||[])[0]||'').trim()})).filter(c=>c.name||c.phone);
+  let props=['name','tel'];
+  try{ const sup=await navigator.contacts.getProperties(); props=props.filter(x=>sup.includes(x)); if(!props.length) props=['name','tel'] }catch(e){}
+  try{ sessionStorage.setItem('mw-picking','1') }catch(e){}
+  const res = await navigator.contacts.select(props, {multiple});
+  try{ sessionStorage.removeItem('mw-picking') }catch(e){}
+  const out = (res||[]).map(c=>({name:firstName(first(c && c.name)), phone:String(first(c && c.tel)||'').trim()}));
+  return {raw:res, list:out.filter(c=>c.name||c.phone)};
+}
+function report(id, r){
+  if(!r.raw || !r.raw.length) return note(id,'No contact came back. If you tapped Done after selecting someone, try again and tap the contact itself before Done.');
+  if(!r.list.length) return note(id,`Chrome returned ${r.raw.length} contact(s) but without a name or number. Details: ${JSON.stringify(r.raw).slice(0,160)}`);
+  note(id, r.list.length===1 ? `Added ${r.list[0].name||'contact'} ${r.list[0].phone}`.trim() : `Added ${r.list.length} friends.`);
 }
 $('pick1').onclick = async ()=>{
-  if(!canPick) return pickNote('note1','unsupported');
+  if(!canPick) return unsupported('note1');
   try{
-    const [c] = await pick(false); if(!c) return;
-    S.name=c.name; S.phone=c.phone; $('name').value=c.name; $('phone').value=c.phone;
-    edited=false; save(); renderOne(); $('bike').focus();
-  }catch(e){ pickNote('note1','failed') }
+    const r = await pick(false); report('note1', r);
+    const c = r.list[0]; if(!c) return;
+    if(c.name){ S.name=c.name; $('name').value=c.name }
+    if(c.phone){ S.phone=c.phone; $('phone').value=c.phone }
+    edited=false; save(); renderOne();
+  }catch(e){ note('note1', `Couldn’t read the contact (${e && e.name}: ${e && e.message}). Please send this message to Kunal.`) }
 };
 $('pick2').onclick = async ()=>{
-  if(!canPick) return pickNote('note2','unsupported');
+  if(!canPick) return unsupported('note2');
   try{
-    const list = await pick(true); if(!list.length) return;
-    const lines = list.map(c=>`${(c.name||'Friend').replace(/,/g,' ')}, , , ${c.phone}`);
+    const r = await pick(true); report('note2', r); if(!r.list.length) return;
+    const lines = r.list.map(c=>`${(c.name||'Friend').replace(/,/g,' ')}, , , ${c.phone}`);
     S.bulk = [(S.bulk||'').trim(), ...lines].filter(Boolean).join('\n');
     $('bulk').value=S.bulk; save(); renderCrew();
-  }catch(e){ pickNote('note2','failed') }
+  }catch(e){ note('note2', `Couldn’t read the contacts (${e && e.name}: ${e && e.message}).`) }
 };
+try{ if(sessionStorage.getItem('mw-picking')){ sessionStorage.removeItem('mw-picking'); note('note1','Chrome reloaded the page while your contacts were open, so the pick was lost. Close a few apps and try again.') } }catch(e){}
 
 // --- tabs
 function setTab(t){
