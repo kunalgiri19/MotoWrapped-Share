@@ -252,7 +252,8 @@ function tidy(s){ return s.split('\n').map(l=>l.replace(/\s+$/,'')).join('\n').r
 function make(o, tone, v){ const list=T[tone]; return tidy(list[((v%list.length)+list.length)%list.length](ctx(o))) }
 function waLink(text, phone){
   let p=(phone||'').replace(/\D/g,''); if(p.length===10) p='91'+p;
-  return `https://wa.me/${p}?text=${encodeURIComponent(text)}`;
+  // api.whatsapp.com keeps emoji intact; the wa.me redirect garbles them on Android
+  return `https://api.whatsapp.com/send?${p?`phone=${p}&`:''}text=${encodeURIComponent(text.normalize('NFC'))}`;
 }
 async function copyText(text, btn){
   try{ await navigator.clipboard.writeText(text); flash(btn,'Copied ✓') }
